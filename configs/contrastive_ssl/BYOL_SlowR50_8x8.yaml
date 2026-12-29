@@ -7,7 +7,6 @@ TRAIN:
 MODEL:
   NUM_CLASSES: 256
   MODEL_NAME: ContrastiveModel
-  ARCH: slow_c2d
   ARCH: slow
   LOSS_FUNC: contrastive_loss
   DROPOUT_RATE: 0.0

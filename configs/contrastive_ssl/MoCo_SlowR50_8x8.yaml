@@ -9,7 +9,6 @@ TRAIN:
 MODEL:
   NUM_CLASSES: 128
   MODEL_NAME: ContrastiveModel
-  ARCH: slow_c2d
   ARCH: slow
   LOSS_FUNC: contrastive_loss
   DROPOUT_RATE: 0.0
@@ -47,7 +46,6 @@ BN:
   WEIGHT_DECAY: 0.0
 SOLVER:
   BASE_LR_SCALE_NUM_SHARDS: True
-  BASE_LR: 0.05
   BASE_LR: 0.1
   LR_POLICY: cosine
   MAX_EPOCH: 200
