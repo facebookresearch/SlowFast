@@ -111,20 +111,25 @@ def perform_test(test_loader, model, test_meter, cfg, writer=None):
         else:
             # Perform the forward pass.
             preds = model(inputs)
-        # Gather all the predictions across all the devices to perform ensemble.
-        if cfg.NUM_GPUS > 1:
-            preds, labels, video_idx = du.all_gather([preds, labels, video_idx])
-        if cfg.NUM_GPUS:
-            preds = preds.cpu()
-            labels = labels.cpu()
-            video_idx = video_idx.cpu()
+        if not cfg.DETECTION.ENABLE:
+            # Gather all the predictions across all the devices to perform ensemble.
+            if cfg.NUM_GPUS > 1:
+                preds, labels, video_idx = du.all_gather(
+                    [preds, labels, video_idx]
+                )
+            if cfg.NUM_GPUS:
+                preds = preds.cpu()
+                labels = labels.cpu()
+                video_idx = video_idx.cpu()
 
-        test_meter.iter_toc()
+            test_meter.iter_toc()
 
-        if not cfg.VIS_MASK.ENABLE:
-            # Update and log stats.
-            test_meter.update_stats(preds.detach(), labels.detach(), video_idx.detach())
-        test_meter.log_iter_stats(cur_iter)
+            if not cfg.VIS_MASK.ENABLE:
+                # Update and log stats.
+                test_meter.update_stats(
+                    preds.detach(), labels.detach(), video_idx.detach()
+                )
+            test_meter.log_iter_stats(cur_iter)
 
         test_meter.iter_tic()
 
