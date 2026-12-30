@@ -27,12 +27,32 @@ To use self-supervised learning techniques please refer to the configs under `co
 
 ```
 python tools/run_net.py \
-  --cfg configs/Kinetics/contrastive_ssl/MoCo_SlowR50_8x8.yaml \
-  DATA.PATH_TO_DATA_DIR path_to_your_dataset \
+  --cfg configs/contrastive_ssl/MoCo_SlowR50_8x8.yaml \
+  DATA.PATH_TO_DATA_DIR path_to_your_dataset
 ```
 
 should train a MoCo R50 Slow-only model with 8x8 sampling on your dataset.
 
+
+## Reading self-supervised metrics
+
+For the MoCo example above, `Train/Top1_err` and `Train/Top5_err` measure
+how often the model misses the positive key. [MoCo](../../slowfast/models/contrastive.py)
+puts its score in column zero, followed by scores for negatives from the
+queue. The [training loop](../../tools/train_net.py) uses zero as the target
+index for each row. A positive key ranked second counts as a top-1 error
+but a top-5 hit. Both errors are percentages.
+
+BYOL, SwAV and SimCLR return placeholder logits with the first column
+highest. Their training top-k errors can stay at zero even when the
+representation is poor. Use the training loss to monitor optimization.
+
+To assess the representation, enable `CONTRASTIVE.KNN_ON` and provide
+labeled training and validation splits. At evaluation time, the nearest
+training examples vote for their classes, weighted by similarity. The
+validation errors (`Val/Top1_err` and `Val/Top5_err`) compare the resulting
+class ranking with the validation label. These metrics use labels even
+though the contrastive training objective does not.
 
 ## Reference
 If you find this useful for your research, please consider citing the paper using the following BibTeX entry.
