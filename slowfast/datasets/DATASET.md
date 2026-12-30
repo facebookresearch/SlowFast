@@ -16,6 +16,15 @@ path_to_video_3 label_3
 path_to_video_N label_N
 ```
 
+Each line holds the path to one video and the integer id of its class (from 0 to `MODEL.NUM_CLASSES - 1`), separated by a single space, which is the default `DATA.PATH_LABEL_SEPARATOR`. Every line is read as a video, so the files have no header row. Relative paths are joined to `DATA.PATH_PREFIX`. For example:
+
+```
+train/clip_0001.mp4 0
+train/clip_0002.mp4 5
+```
+
+These are not the annotation csv files that come with Kinetics (`label,youtube_id,time_start,time_end,split`). Convert each annotation row to the path of its downloaded video and the id of its class. Rows in another format can fail with errors such as `ValueError: invalid literal for int() with base 10`, or be read silently with a wrong path or label 0. If the video paths contain spaces, set `DATA.PATH_LABEL_SEPARATOR` to a character that does not appear in them, and use it in the csv files instead of the space.
+
 All the Kinetics models in the Model Zoo are trained and tested with the same data as [Non-local Network](https://github.com/facebookresearch/video-nonlocal-net/blob/master/DATASET.md). For dataset specific issues, please reach out to the [dataset provider](https://deepmind.com/research/open-source/kinetics).
 
 ## AVA
