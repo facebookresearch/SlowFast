@@ -515,7 +515,21 @@ def load_checkpoint(
         if "epoch" in checkpoint.keys() and not epoch_reset:
             epoch = checkpoint["epoch"]
             if optimizer:
+                # load_state_dict replaces the param groups with the ones
+                # stored in the checkpoint. Checkpoints saved before
+                # "layer_decay" was recorded do not carry it, which made
+                # set_lr raise KeyError on resume/fine-tuning. Keep the
+                # layer decay of the freshly constructed optimizer for
+                # any group that is missing it.
+                layer_decays = [
+                    group.get("layer_decay", 1.0)
+                    for group in optimizer.param_groups
+                ]
                 optimizer.load_state_dict(checkpoint["optimizer_state"])
+                for group, layer_decay in zip(
+                    optimizer.param_groups, layer_decays
+                ):
+                    group.setdefault("layer_decay", layer_decay)
             if scaler:
                 scaler.load_state_dict(checkpoint["scaler_state"])
         else:
