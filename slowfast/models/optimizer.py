@@ -256,7 +256,11 @@ def set_lr(optimizer, new_lr):
         new_lr (float): the new learning rate to set.
     """
     for param_group in optimizer.param_groups:
-        param_group["lr"] = new_lr * param_group["layer_decay"]
+        # Param groups restored from a checkpoint saved before layer decay
+        # was recorded (or by another optimizer) may not carry
+        # "layer_decay". Such groups were trained without layer decay,
+        # so default to 1.0 instead of raising KeyError.
+        param_group["lr"] = new_lr * param_group.get("layer_decay", 1.0)
 
 
 class LARS:
